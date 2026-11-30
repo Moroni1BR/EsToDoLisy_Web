@@ -1,6 +1,6 @@
 from datetime import date
 from pathlib import Path
-from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, apagar_tarefa)
+from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, alterar_tarefa, apagar_tarefa)
 
 from flask import Flask, render_template, redirect, session, request, flash
 
@@ -14,7 +14,7 @@ ADMIN_SENHA = "123456"
 
 #-----------------------------------------------------------------------
 # Validar tarefas
-def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
+def validar_tarefa(nome, descricao, categoria, prazo, prioridade, prazo_atual=None):
     erros = []
     if len(nome) < 5 or len(nome) > 30 or nome.isdigit() : # Se o nome tiver meno que 5 ou mais de 30 caracteres, Ou só números...
         erros.append("Nome: de 5 a 30 caracteres, não só números")
@@ -28,7 +28,7 @@ def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
     # Validar o prazo aqui
     try:
         data = date.fromisoformat(prazo)
-        if data < date.today():
+        if data < date.today() and prazo != prazo_atual:
             erros.append("Prazo: a data não pode ser no passado.")
     except ValueError:
         erros.append("Prazo: informe uma dara válida")
