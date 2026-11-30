@@ -147,6 +147,29 @@ def editar(idtarefa):
     if request.method == "GET":
         return render_template("formularios.html", categorias=CATEGORIAS, dados=tarefa, erros={})
 
+    # POST: nome vazio mantém o valor atual
+    nome_tarefa = request.form.get("nome_tarefa", "").strip()
+    nome_tarefa = nome_tarefa or tarefa["nome_tarefa"]
+    descricao = request.form.get("descricao", "").strip()
+    categoria = request.form.get("categoria", "").strip()
+    prazo_atual = tarefa["data_prazo"].isoformat()
+    data_prazo = request.form.get("data_prazo", "") or prazo_atual
+    prioridade = request.form.get("prioridade", "")
+
+    # Validadar os campos
+    erros = validar_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade, prazo_atual)
+
+    if erros:
+        return render_template("formularios.html", categorias=CATEGORIAS, dados=request.form, erros=erros)
+
+    # Gravar o Banco
+    if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria, data_prazo, prioridade): 
+        flash("Tarefa atualizada.")
+    else:
+        flash("Não foi possível atualizar a tarefa.")
+
+    return redirect("/")
+
 
 
 
@@ -154,11 +177,3 @@ def editar(idtarefa):
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
     # host='0.0.0.0' Habilita o IP Público
-
-
-
-
-
-
-
-
