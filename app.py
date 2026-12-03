@@ -90,7 +90,7 @@ def adicionar(): # Adicionar tarefas
     # Após renderizar a página, deve-se mandar as informações para o banco de dados pelo formulário
     # POST: ler o que veio do formulário
     # O Banco de dados atualiza cada variável para uma nova variável 
-    nome_tarefa = request.form.get("nome_tarefa", "").strip
+    nome_tarefa = request.form.get("nome_tarefa", "").strip()
     descricao = request.form.get("descricao", "").strip
     categoria = request.form.get("categoria", "").strip
     data_prazo = request.form.get("data_prazo", "").strip
