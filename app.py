@@ -16,14 +16,15 @@ ADMIN_SENHA = "123456"
 # Validar tarefas
 def validar_tarefa(nome, descricao, categoria, prazo, prioridade, prazo_atual=None):
     erros = []
-    if len(nome) < 5 or len(nome) > 30 or nome.isdigit() : # Se o nome tiver meno que 5 ou mais de 30 caracteres, Ou só números...
+
+    if len(nome) < 5 or len(nome) > 30 or nome.isdigit() : # Se o nome tiver menos que 5 ou mais de 30 caracteres, Ou só números...
         erros.append("Nome: de 5 a 30 caracteres, não só números")
     if len(descricao) > 100: # Se a descrição tiver mais de 100 caracteres...
         erros.append("Descrição: no máximo 100 caracteres.")
     if len(categoria) < 5 or len(categoria) > 30 or categoria.isdigit():
         erros.append("Categoria: de 5 a 30 caracteres, não só números")
     if prioridade not in ("ALTA", "MEDIA", "BAIXA"):
-        erros.append("Prioridade inválida.")
+        erros.append("Prioridade inválida! Deve ser ALTA, MEDIA ou BAIXA.")
 
     # Validar o prazo aqui
     try:
@@ -96,7 +97,7 @@ def adicionar(): # Adicionar tarefas
     prioridade = request.form.get("prioridade", "").strip
 
     # Validar os Campos aqui
-    erros = validar_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade) # 
+    erros = validar_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade)  
 
     if erros:
         return render_template("formularios.html", categorias=CATEGORIAS, dados=request.form, erros=erros)
@@ -156,17 +157,17 @@ def editar(idtarefa):
     data_prazo = request.form.get("data_prazo", "") or prazo_atual
     prioridade = request.form.get("prioridade", "")
 
-    # Validadar os campos
+    # Validar os campos
     erros = validar_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade, prazo_atual)
 
     if erros:
         return render_template("formularios.html", categorias=CATEGORIAS, dados=request.form, erros=erros)
 
-    # Gravar o Banco
-    if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria, data_prazo, prioridade): 
-        flash("Tarefa atualizada.")
+    # Gravar no Banco de Dados
+    if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria, data_prazo, prioridade):
+        flash("Tarefa editada com sucesso!")
     else:
-        flash("Não foi possível atualizar a tarefa.")
+        flash("ERRO! Falha ao editar a tarefa.")
 
     return redirect("/")
 
